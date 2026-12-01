@@ -3,11 +3,12 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Legal · Lovera",
-  description: "Terms of Service, Privacy Notice and Community Agreement.",
+  description: "Terms of Service, Refund and Cancellation Policy, Privacy Notice and Community Agreement.",
 };
 
 const DOCS = [
   { href: "/legal/terms", label: "Terms" },
+  { href: "/legal/refunds", label: "Refunds" },
   { href: "/legal/privacy", label: "Privacy" },
   { href: "/legal/community", label: "Community" },
   { href: "/legal/delete-account", label: "Delete account" },

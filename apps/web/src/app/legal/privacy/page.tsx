@@ -11,7 +11,7 @@ export const metadata = { title: "Privacy Notice · Lovera" };
 export default function Privacy() {
   return (
     <>
-      <DocHeader title="Privacy Notice" version="2026-09" updated="18 November 2026" />
+      <DocHeader title="Privacy Notice" version="2026-12" updated="1 December 2026" />
 
       <P>
         This notice describes what Lovera collects, what it deliberately does not,
@@ -36,6 +36,7 @@ export default function Privacy() {
           <><strong>Messages</strong> — the conversation itself, and moderation state. Legal basis: contract, and legal obligation where a safety report is involved.</>,
           <><strong>Who you want to meet</strong> — this reveals sexual orientation, which is special category data. Legal basis: your explicit consent, given at sign-up.</>,
           <><strong>Faith, only if you switch it on</strong> — special category data. Legal basis: your explicit consent. You can withdraw it without deleting your account, and the answers are then ignored rather than used.</>,
+          <><strong>Event ticket purchases</strong> — your name, email, which event and the payment record, to give you your place and handle refunds. Card details go to our payment provider, not to us. Legal basis: performance of the contract, and legal obligation for billing records.</>,
           <><strong>Device push token</strong> — so notifications reach your phone. Revoked when you sign out of that device.</>,
         ]}
       />
@@ -46,7 +47,7 @@ export default function Privacy() {
           "Your precise location. Matching works on zones; we do not ask for GPS and the mobile app blocks the permission outright.",
           "Your contacts, your calendar contents, or your browsing history.",
           "Advertising identifiers. There are no advertising SDKs in our apps.",
-          "Your identity documents. The verification vendor checks them and we never receive them.",
+          "A copy of your identity document. A member of our team looks at it to confirm you are a real adult; what we keep is the result, not the document.",
         ]}
       />
 
@@ -78,7 +79,7 @@ export default function Privacy() {
       <H2>Who else processes your data</H2>
       <UL
         items={[
-          <>Identity verification: <Fact name="identityVendor" />. Your document and your liveness check establish that you are a real adult and nothing else; what is kept is the result, never the document.</>,
+          <>Identity verification: <Fact name="identityVendor" />. The check establishes that you are a real adult and nothing else; what is kept is the result, never the document.</>,
           <>Our hosting and database provider, <Fact name="hosting" />.</>,
           <>Our payment provider, <Fact name="paymentProvider" />, and, where you subscribe inside a mobile app, Apple or Google.</>,
           <>An AI provider, <Fact name="aiProvider" />, which structures your interview answers into signals you then confirm. It is never used to decide anything about you on its own, and never to write a message as you.</>,
