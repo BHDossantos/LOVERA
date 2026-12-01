@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { DocHeader, Fact, H2, P, UL } from "../_components";
 
 export const metadata = { title: "Terms of Service · Lovera" };
@@ -5,12 +6,12 @@ export const metadata = { title: "Terms of Service · Lovera" };
 export default function Terms() {
   return (
     <>
-      <DocHeader title="Terms of Service" version="2026-09" updated="23 September 2026" />
+      <DocHeader title="Terms of Service" version="2026-12" updated="1 December 2026" />
 
       <P>
-        These terms are between you and <Fact name="entity" /> (&ldquo;we&rdquo;),
-        registered at <Fact name="address" />. By creating an account you accept
-        them.
+        Lovera is operated by <Fact name="entity" /> (&ldquo;we&rdquo;), registered
+        at <Fact name="address" />. These terms are between you and us. By creating an
+        account or buying an event ticket you accept them.
       </P>
 
       <H2>What we provide</H2>
@@ -19,6 +20,11 @@ export default function Terms() {
         three introductions a week, chosen for you, each with the reasons behind it. We do
         not provide a browsable directory of people, and there is no way to pay for more
         visibility.
+      </P>
+      <P>
+        We also host small in-person social evenings for adults in <Fact name="markets" />,
+        sold as individual tickets. Lovera has no adult content and no escort or
+        companionship services, and we do not sell access to any particular person.
       </P>
       <P>
         We do not promise you will meet anyone, that anyone will say yes, or that any
@@ -30,7 +36,7 @@ export default function Terms() {
       <H2>Who may use it</H2>
       <UL
         items={[
-          "You must be 18 or over. We verify this; misrepresenting your age ends the account.",
+          "You must be 18 or over, for the service and for our events. We verify this; misrepresenting your age ends the account, and we may ask for ID at the door of an event.",
           "You must be the person in your photos and on your document.",
           "One account per person.",
           <>The service is offered in <Fact name="markets" /> only.</>,
@@ -45,17 +51,60 @@ export default function Terms() {
         to the authorities.
       </P>
 
-      <H2>Money</H2>
+      <H2>Prices and payment</H2>
+      <P>
+        All prices are in euro. The price shown at checkout, before you confirm, is the
+        whole price you pay. Our current prices are:
+      </P>
       <UL
         items={[
-          "A free tier gives you a limited number of introductions.",
-          "Paid plans renew each month until you cancel, at the price shown when you subscribe.",
-          "You cancel in the app. Cancelling stops the next renewal; the plan runs to the end of the period you have paid for.",
+          "Verified (free): one introduction a week.",
+          "Matchmaker Pro: €39 a month, or €390 a year.",
+          "Concierge: €89 a month, or €890 a year.",
+          "Event ticket: €20 per person. Drinks are not included; guests buy their own.",
+        ]}
+      />
+      <P>
+        Card payments on our website are processed by <Fact name="paymentProvider" />. We
+        never see or store your full card number.
+      </P>
+
+      <H2>Subscriptions</H2>
+      <UL
+        items={[
+          "A paid plan starts as soon as your payment goes through.",
+          "Monthly plans renew every month and yearly plans renew every year, at the price you agreed to, until you cancel. We will tell you before any price change applies to you.",
+          "You cancel in your account, under You → Membership. Cancelling stops the next renewal; the plan runs to the end of the period you have paid for.",
           "Where you subscribed through Apple or Google, they take the payment and you manage or cancel the subscription in their account settings, under their refund rules.",
-          <>Statutory withdrawal and refund rights, where they apply to you, are unaffected. <Fact name="consumerLaw" />.</>,
           "A quiet week does not cost you an introduction. Where we cannot offer you anyone who clears your non-negotiables, we hold the credit rather than spending it.",
         ]}
       />
+
+      <H2>Event tickets</H2>
+      <UL
+        items={[
+          "A ticket is for one adult, for the event, date, time and venue shown when you buy it. You get an email confirmation at purchase.",
+          "Places are limited. Buying a ticket does not promise you will meet any particular person.",
+          "The Community Agreement applies at our events. We can refuse entry to, or ask to leave, anyone who is under 18, cannot show ID when asked, or breaks it, and in that case the ticket is not refunded.",
+          "Drinks and anything else you order at the venue are between you and the venue.",
+        ]}
+      />
+
+      <H2>Refunds and cancellations</H2>
+      <P>
+        The full rules are in our{" "}
+        <Link href="/legal/refunds" className="text-action underline">
+          Refund and Cancellation Policy
+        </Link>
+        , which is part of these terms. In short: if we cancel or move an event, you get a
+        full refund; you can cancel your own ticket for a full refund up to{" "}
+        <Fact name="eventRefundCutoff" /> before it starts; and you can cancel a plan at any
+        time, with access running to the end of the period you paid for.
+      </P>
+      <P>
+        Statutory withdrawal and refund rights, where they apply to you, are unaffected.{" "}
+        <Fact name="consumerLaw" />.
+      </P>
 
       <H2>AI, and what it is not allowed to do</H2>
       <P>
@@ -115,7 +164,11 @@ export default function Terms() {
 
       <H2>Contact</H2>
       <P>
-        <Fact name="supportEmail" />
+        Questions, cancellations and refund requests: <Fact name="supportEmail" />. We
+        aim to reply within two working days.
+      </P>
+      <P>
+        <Fact name="entity" />, <Fact name="address" />.
       </P>
     </>
   );

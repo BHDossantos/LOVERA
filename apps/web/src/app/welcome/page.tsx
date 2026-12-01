@@ -114,7 +114,8 @@ export default function Welcome() {
           By continuing you agree to our{" "}
           <Link href="/legal/terms" className="underline">Terms</Link> and{" "}
           <Link href="/legal/community" className="underline">Community Agreement</Link>. See how we handle your data in our{" "}
-          <Link href="/legal/privacy" className="underline">Privacy notice</Link>.
+          <Link href="/legal/privacy" className="underline">Privacy notice</Link>, and our{" "}
+          <Link href="/legal/refunds" className="underline">Refund policy</Link>.
         </p>
       </main>
     </div>
