@@ -1,0 +1,246 @@
+name: Store screenshots
+# Builds the release app for a simulator / emulator, runs it against a throwaway API on the runner,
+# and uploads App Store and Google Play screenshots as artifacts. See apps/mobile/store/STORE-RELEASE.md.
+#
+# What this never does: sign in to App Store Connect, Google Play or Expo, use a secret, touch a
+# deployed API, or produce a binary anyone could ship. EAS_BUILD_PROFILE is deliberately unset, so
+# app.config.ts treats this as a developer build; the "shipping guard" step below proves the
+# localhost origin used here is refused for a store build.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "apps/mobile/store/**"
+      - ".github/workflows/store-screenshots.yml"
+
+concurrency:
+  group: store-screenshots-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  EXPO_NO_TELEMETRY: "1"
+  EXPO_PUBLIC_API_ORIGIN: http://localhost:8000
+  MM_DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/matchmaker
+  PG_ADMIN_URL: postgresql://postgres:postgres@localhost:5432/postgres
+  MM_EXPOSE_DEV_OTP: "true"
+  MM_STAFF_BOOTSTRAP_EMAILS: '["concierge@example.test"]'
+
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v7
+      - name: Use the newest stable Xcode on the image
+        run: |
+          XC=$(ls -d /Applications/Xcode_*.app | grep -vi -e beta -e release_candidate -e _RC | sort -V | tail -1)
+          sudo xcode-select -s "$XC"
+          xcodebuild -version
+          xcrun simctl list runtimes
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: PostgreSQL on the runner
+        run: |
+          brew install postgresql@17
+          PGBIN="$(brew --prefix postgresql@17)/bin"
+          echo "$PGBIN" >> "$GITHUB_PATH"
+          "$PGBIN/initdb" -D "$RUNNER_TEMP/pg" -U postgres --auth=trust >/dev/null
+          "$PGBIN/pg_ctl" -D "$RUNNER_TEMP/pg" -l "$RUNNER_TEMP/pg.log" -o "-p 5432" start
+      - name: API dependencies
+        run: pip install -e apps/api pillow
+      - name: Maestro
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: App dependencies
+        working-directory: apps/mobile
+        run: npm ci
+      - name: Shipping guard — the screenshot origin can never reach a store build
+        working-directory: apps/mobile
+        run: |
+          set -euo pipefail
+          test -z "${EAS_BUILD_PROFILE:-}"
+          npx expo config --type public --json | python3 -c "import json,sys; o=json.load(sys.stdin)['extra']['apiOrigin']; print('apiOrigin', o); assert o=='http://localhost:8000'"
+          if EAS_BUILD_PROFILE=production EXPO_PUBLIC_EAS_PROJECT_ID=11111111-2222-3333-4444-555555555555 npx expo config --type public --json >/dev/null 2>&1; then
+            echo "::error::a production build accepted the localhost screenshot origin"; exit 1
+          fi
+          echo "production refuses the screenshot origin"
+      - name: Generate the iOS project (throwaway, never committed)
+        working-directory: apps/mobile
+        run: |
+          npx expo prebuild --platform ios --clean
+          # Release builds enforce App Transport Security. Allow plain HTTP to localhost only, and
+          # only in this throwaway project, so the release build can reach the runner's API.
+          PL=$(ls ios/*/Info.plist | grep -v Pods | head -1)
+          PB=/usr/libexec/PlistBuddy
+          $PB -c "Add :NSAppTransportSecurity dict" "$PL" 2>/dev/null || true
+          $PB -c "Delete :NSAppTransportSecurity:NSExceptionDomains" "$PL" 2>/dev/null || true
+          $PB -c "Add :NSAppTransportSecurity:NSExceptionDomains dict" \
+              -c "Add :NSAppTransportSecurity:NSExceptionDomains:localhost dict" \
+              -c "Add :NSAppTransportSecurity:NSExceptionDomains:localhost:NSExceptionAllowsInsecureHTTPLoads bool true" "$PL"
+          $PB -c "Print :NSAppTransportSecurity" "$PL"
+      - name: Build the release app for the simulator
+        working-directory: apps/mobile/ios
+        run: |
+          set -o pipefail
+          WS=$(ls -d *.xcworkspace | head -1); SCHEME="${WS%.xcworkspace}"
+          xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release -sdk iphonesimulator \
+            -destination "generic/platform=iOS Simulator" -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO build > "$RUNNER_TEMP/xcodebuild.log" 2>&1 \
+            || { tail -150 "$RUNNER_TEMP/xcodebuild.log"; grep -E "error:" "$RUNNER_TEMP/xcodebuild.log" | head -40; exit 1; }
+          tail -5 "$RUNNER_TEMP/xcodebuild.log"
+          ls build/Build/Products/Release-iphonesimulator/
+      - name: Capture on iPhone 6.9" and 6.5"
+        run: |
+          set -euo pipefail
+          APP=$(ls -d apps/mobile/ios/build/Build/Products/Release-iphonesimulator/*.app | head -1)
+          RUNTIME=$(xcrun simctl list runtimes -j | python3 -c "import json,sys; r=[x for x in json.load(sys.stdin)['runtimes'] if x['platform']=='iOS' and x['isAvailable']]; print(r[-1]['identifier'])")
+          make_device() {  # label, then candidate device types in order of preference
+            local label="$1"; shift
+            for t in "$@"; do
+              if id=$(xcrun simctl create "Store $label" "$t" "$RUNTIME" 2>/dev/null); then echo "$id"; return; fi
+            done
+            echo "no simulator for $label" >&2; return 1
+          }
+          capture() {
+            local id="$1" dir="$2"
+            xcrun simctl boot "$id"
+            xcrun simctl bootstatus "$id" -b
+            xcrun simctl status_bar "$id" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 \
+              --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
+            xcrun simctl install "$id" "$APP"
+            LOGDIR="$RUNNER_TEMP/logs/$(basename "$dir")" bash apps/mobile/store/screenshots/capture.sh ios "$id" "$dir"
+            xcrun simctl shutdown "$id"
+          }
+          D69=$(make_device 6.9 "iPhone 16 Pro Max" "iPhone 17 Pro Max" "iPhone 15 Pro Max")
+          capture "$D69" out/ios-6.9
+          D65=$(make_device 6.5 "iPhone 14 Plus" "iPhone 13 Pro Max" "iPhone 12 Pro Max" "iPhone 11 Pro Max")
+          capture "$D65" out/ios-6.5
+      - name: Check pixel sizes
+        run: python3 apps/mobile/store/screenshots/check_sizes.py out/ios-6.9=1320x2868 out/ios-6.5=1284x2778,1242x2688
+      - uses: actions/upload-artifact@v7
+        with:
+          name: store-screenshots-ios
+          path: out/
+          retention-days: 30
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: store-screenshots-ios-logs
+          path: |
+            ${{ runner.temp }}/logs/
+            ${{ runner.temp }}/xcodebuild.log
+            ~/.maestro/tests/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: API dependencies
+        run: pip install -e apps/api pillow
+      - name: Maestro
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: App dependencies
+        working-directory: apps/mobile
+        run: npm ci
+      - name: Shipping guard — the screenshot origin can never reach a store build
+        working-directory: apps/mobile
+        run: |
+          set -euo pipefail
+          test -z "${EAS_BUILD_PROFILE:-}"
+          if EAS_BUILD_PROFILE=production EXPO_PUBLIC_EAS_PROJECT_ID=11111111-2222-3333-4444-555555555555 npx expo config --type public --json >/dev/null 2>&1; then
+            echo "::error::a production build accepted the localhost screenshot origin"; exit 1
+          fi
+      - name: Generate the Android project (throwaway, never committed)
+        working-directory: apps/mobile
+        run: |
+          npx expo prebuild --platform android --clean
+          # Release builds refuse cleartext HTTP. Allow it in this throwaway project only, so the
+          # release build can reach the runner's API through `adb reverse`.
+          python3 - <<'PY'
+          import re, pathlib
+          p = pathlib.Path("android/app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+          if "usesCleartextTraffic" in s:
+              s = re.sub(r'android:usesCleartextTraffic="[^"]*"', 'android:usesCleartextTraffic="true"', s)
+          else:
+              s = s.replace("<application ", '<application android:usesCleartextTraffic="true" ', 1)
+          p.write_text(s)
+          print([l.strip() for l in s.splitlines() if "<application" in l])
+          PY
+      - name: Build the release APK (x86_64 only, for the emulator)
+        working-directory: apps/mobile/android
+        run: ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon -q
+      - name: Capture on a 1080x1920 phone
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash apps/mobile/store/screenshots/android-run.sh
+      - name: Feature graphic
+        run: python3 apps/mobile/store/screenshots/feature_graphic.py out/play-feature-graphic.png
+      - name: Check pixel sizes
+        run: python3 apps/mobile/store/screenshots/check_sizes.py out/play-phone=1080x1920
+      - uses: actions/upload-artifact@v7
+        with:
+          name: store-screenshots-android
+          path: out/
+          retention-days: 30
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: store-screenshots-android-logs
+          path: |
+            ${{ runner.temp }}/logs/
+            ~/.maestro/tests/
+          retention-days: 14
+          if-no-files-found: ignore

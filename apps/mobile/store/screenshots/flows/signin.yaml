@@ -1,0 +1,26 @@
+# Screenshot-only: sign in with the local CI API's sandbox one-time code (MM_EXPOSE_DEV_OTP=true
+# on a throwaway API on the runner). The code is pre-filled by the app when the API returns it.
+appId: com.joinlovera.app
+---
+- tapOn:
+    text: "you@example.com"
+- inputText: ${EMAIL}
+- hideKeyboard
+- tapOn: "Send me a code"
+- extendedWaitUntil:
+    visible: "Continue"
+    timeout: 60000
+- tapOn: "Continue"
+- runFlow:
+    when:
+      visible: "Allow"
+    commands:
+      - tapOn: "Allow"
+- extendedWaitUntil:
+    visible: "What should I do now.*"
+    timeout: 90000
+- runFlow:
+    when:
+      visible: "Allow"
+    commands:
+      - tapOn: "Allow"

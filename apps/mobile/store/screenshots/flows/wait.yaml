@@ -1,0 +1,14 @@
+# Screenshot-only: wait until the screen the capture script just deep-linked to has rendered.
+# MARKER is a regular expression, as Maestro treats `visible` text.
+appId: com.joinlovera.app
+---
+- runFlow:
+    when:
+      visible: "Allow"
+    commands:
+      - tapOn: "Allow"
+- extendedWaitUntil:
+    visible: ${MARKER}
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 5000
