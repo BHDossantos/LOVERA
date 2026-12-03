@@ -127,7 +127,8 @@ jobs:
             xcrun simctl status_bar "$id" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 \
               --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
             xcrun simctl install "$id" "$APP"
-            LOGDIR="$RUNNER_TEMP/logs/$(basename "$dir")" bash apps/mobile/store/screenshots/capture.sh ios "$id" "$dir"
+            LOGDIR="$RUNNER_TEMP/logs/$(basename "$dir")" bash apps/mobile/store/screenshots/capture.sh ios "$id" "$dir" \
+              || { echo "::error::capture failed on $dir"; exit 1; }
             xcrun simctl shutdown "$id"
           }
           D69=$(make_device 6.9 "iPhone 16 Pro Max" "iPhone 17 Pro Max" "iPhone 15 Pro Max")

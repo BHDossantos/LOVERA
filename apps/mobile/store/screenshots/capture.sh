@@ -45,11 +45,51 @@ fresh_api() {
 
 state() { python3 -c "import json,sys; print(json.load(open('$STATE'))[sys.argv[1]])" "$1"; }
 
+# What is on screen, written to the job log, so a failed wait can be diagnosed from the log alone.
+diagnose() {
+  echo "::group::diagnostics after a failed flow" >&2
+  maestro --device "$DEVICE" hierarchy 2>/dev/null | python3 -c '
+import json, sys
+def walk(n, out):
+    a = n.get("attributes", {})
+    t = " | ".join(v for k, v in a.items() if k in ("text", "accessibilityText", "hintText", "resource-id") and v)
+    if t: out.append(t)
+    for c in n.get("children", []): walk(c, out)
+out = []
+try: walk(json.load(sys.stdin), out)
+except Exception as e: out.append(f"(no hierarchy: {e})")
+print("\n".join(out[:120]))' >&2 || true
+  if [ "$PLATFORM" = android ]; then
+    adb -s "$DEVICE" shell dumpsys window 2>/dev/null | grep -E "mCurrentFocus|mFocusedApp" >&2 || true
+    adb -s "$DEVICE" logcat -d -t 400 2>/dev/null | grep -iE "ReactNativeJS|AndroidRuntime|FATAL|ANR|joinlovera" | tail -60 >&2 || true
+  else
+    xcrun simctl spawn "$DEVICE" log show --last 3m --style compact --predicate 'process == "Lovera"' 2>/dev/null | tail -60 >&2 || true
+  fi
+  echo "::endgroup::" >&2
+}
+
 maestro_run() {
   local flow="$1"; shift
   local args=()
   for kv in "$@"; do args+=(-e "$kv"); done
-  maestro --device "$DEVICE" test "${args[@]}" --format junit --output "$LOGDIR/$(basename "$flow" .yaml)-$RANDOM.xml" "$HERE/flows/$flow"
+  maestro --device "$DEVICE" test ${args[@]+"${args[@]}"} --format junit --output "$LOGDIR/$(basename "$flow" .yaml)-$RANDOM.xml" "$HERE/flows/$flow" \
+    || { diagnose; return 1; }
+}
+
+# The first launch on a freshly booted device can lose to a system dialog or a slow cold start.
+launch_app() {
+  for attempt in 1 2 3; do
+    maestro_run launch.yaml && return 0
+    echo "launch attempt $attempt did not reach Welcome; retrying" >&2
+    if [ "$PLATFORM" = android ]; then
+      adb -s "$DEVICE" shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1 || true
+      adb -s "$DEVICE" shell am force-stop com.joinlovera.app || true
+    else
+      xcrun simctl terminate "$DEVICE" com.joinlovera.app 2>/dev/null || true
+    fi
+    sleep 5
+  done
+  return 1
 }
 
 shoot() {
@@ -90,7 +130,7 @@ endlog
 PARTNER="$(state partner_name)"
 
 log "launch and sign in"
-maestro_run launch.yaml
+launch_app
 sleep 2
 shoot 06-welcome
 maestro_run signin.yaml "EMAIL=$(state ana_email)"
