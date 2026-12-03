@@ -1,0 +1,1 @@
+The first version of Lovera for Android. Verified introductions, private decisions, chat that opens only when it is mutual, and help planning a safe first date.

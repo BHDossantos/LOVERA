@@ -1,0 +1,41 @@
+# Screenshot-only: sign in with the local CI API's sandbox one-time code (MM_EXPOSE_DEV_OTP=true
+# on a throwaway API on the runner). The code is pre-filled by the app when the API returns it.
+# The sign-in card sits below the welcome copy, so scroll to it first: Maestro only sees what is
+# on screen.
+appId: com.joinlovera.app
+---
+- scrollUntilVisible:
+    element:
+      text: "Send me a code"
+    direction: DOWN
+    timeout: 30000
+# The placeholder is the reliable handle on the email field on both platforms. (A fallback that
+# ran when the placeholder was no longer visible fired after the tap had opened the keyboard.)
+- tapOn: "you@example.com"
+- inputText: ${EMAIL}
+# The field's return key is "send", which submits; no need to find the button under the keyboard.
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: "Six-digit code"
+    timeout: 60000
+# No hideKeyboard here: on Android it is a Back press, and with the keyboard already closed that
+# leaves the app (attempt 5 ended on the launcher).
+- scrollUntilVisible:
+    element:
+      text: "Continue"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "Continue"
+- runFlow:
+    when:
+      visible: "Allow"
+    commands:
+      - tapOn: "Allow"
+- extendedWaitUntil:
+    visible: "What should I do now.*"
+    timeout: 90000
+- runFlow:
+    when:
+      visible: "Allow"
+    commands:
+      - tapOn: "Allow"

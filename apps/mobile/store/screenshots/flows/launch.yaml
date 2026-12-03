@@ -1,0 +1,11 @@
+# Screenshot-only: start the installed release build from a clean state and wait for Welcome.
+appId: com.joinlovera.app
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+    permissions:
+      all: allow
+- extendedWaitUntil:
+    visible: "A matchmaker, not a feed."
+    timeout: 120000

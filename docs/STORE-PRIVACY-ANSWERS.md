@@ -166,12 +166,14 @@ settings, several of these are off.
 
 ## 5. Age rating
 
-- **Apple:** 18+. Frequent/Intense "Mature/Suggestive Themes"; every other *content* category
+- **Apple:** 18+, set with the age-rating override. Content descriptors: "Mature/Suggestive Themes"
+  Infrequent/Mild (corrected 3 Dec 2026 to match STORE-SUBMISSION.md §5; it said Frequent/Intense); every other *content* category
   None. The questionnaire also asks about capabilities, and three of them are Yes here — a dating
   app that answers No to all of them is contradicted by its own screenshots:
   - **User-generated content shown to others:** Yes — profiles, photos and prompt answers. The
     follow-up asks whether you moderate and whether members can report and block; both are Yes
-    (`moderation_status` on profile media and messages, and a report/block control on every
+    (human review of every report with warn/restrict/suspend/ban, automatic flagging of messages via
+    `moderation_state`, and a report/block control on every
     surface that shows another member).
   - **Messaging or chat between users:** Yes — `conversations`.
   - **Collects identity or age information:** Yes — date of birth at `me/adult-consent`, and
@@ -181,7 +183,8 @@ settings, several of these are off.
     simpler.
 - **Play:** complete the IARC questionnaire as a dating app; declare the **Dating** app category,
   which triggers extra questions about user-generated content and moderation. The answers are:
-  photos and text are moderated (`moderation_status` on profile media and messages), members can
+  messages are auto-flagged (`moderation_state`), photos are spot-checked after upload rather than
+  pre-moderated (`complete_media` approves on upload), members can
   report and block from any content surface, and reports reach people rather than an automated
   system.
 
