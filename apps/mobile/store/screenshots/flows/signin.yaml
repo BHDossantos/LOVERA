@@ -18,7 +18,8 @@ appId: com.joinlovera.app
 - extendedWaitUntil:
     visible: "Six-digit code"
     timeout: 60000
-- hideKeyboard
+# No hideKeyboard here: on Android it is a Back press, and with the keyboard already closed that
+# leaves the app (attempt 5 ended on the launcher).
 - scrollUntilVisible:
     element:
       text: "Continue"
