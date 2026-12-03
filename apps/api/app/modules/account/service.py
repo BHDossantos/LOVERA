@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import hmac
 import logging
 from datetime import date, timedelta
 from typing import Any
@@ -12,6 +13,7 @@ from app.catalog.campaigns import resolve_campaign
 from app.core.analytics import track
 from app.core.audit import audit
 from app.core.config import get_settings
+from app.core.db import session_factory
 from app.core.errors import ApiError
 from app.core.mail import MailError
 from app.core.mail import send as send_mail
@@ -89,14 +91,28 @@ def deliver_login_code(email: str, code: str, locale: str = "en", *, required: b
     return settings.resolved_mail_transport != "console"
 
 
+def _count_attempt(challenge_id: str) -> int:
+    """Record one verification attempt durably and return the new total."""
+    with session_factory()() as side:
+        row = side.get(AuthChallenge, challenge_id, with_for_update=True)
+        if row is None:
+            return 0
+        row.attempts = (row.attempts or 0) + 1
+        attempts = row.attempts
+        side.commit()
+        return attempts
+
+
 def verify_challenge(db: Session, challenge_id: str, code: str, device_id: str | None, invite_code: str | None = None, locale: str = "en", campaign_code: str | None = None) -> tuple[Member, MemberSession, str, str]:
     challenge = db.get(AuthChallenge, challenge_id)
     if challenge is None or challenge.consumed_at is not None or challenge.expires_at <= utcnow():
         raise ApiError("AUTH_REQUIRED", "That code has expired. Request a new one.")
-    challenge.attempts += 1
-    if challenge.attempts > 5:
+    # Counted on a session of its own and committed at once. A wrong code ends in an ApiError,
+    # get_db rolls the request back on any exception, and an increment made on `db` vanished with
+    # it: the counter never moved, so one challenge took unlimited guesses at a six-digit code.
+    if _count_attempt(challenge.id) > 5:
         raise ApiError("RATE_LIMITED", "Too many attempts. Request a new code.", retry_after=60)
-    if challenge.code_hash != hash_secret(code):
+    if not hmac.compare_digest(challenge.code_hash, hash_secret(code)):
         raise ApiError("VALIDATION_ERROR", "That code is not right.", field_errors={"code": "incorrect"})
     challenge.consumed_at = utcnow()
     member = db.execute(select(Member).where(Member.email == challenge.email)).scalar_one_or_none()
