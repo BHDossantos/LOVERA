@@ -7,6 +7,12 @@ appId: com.joinlovera.app
       visible: "Allow"
     commands:
       - tapOn: "Allow"
+# iOS may ask before a custom-scheme link opens the app.
+- runFlow:
+    when:
+      visible: "Open"
+    commands:
+      - tapOn: "Open"
 - extendedWaitUntil:
     visible: ${MARKER}
     timeout: 60000

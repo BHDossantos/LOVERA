@@ -9,18 +9,9 @@ appId: com.joinlovera.app
       text: "Send me a code"
     direction: DOWN
     timeout: 30000
-- runFlow:
-    when:
-      visible: "you@example.com"
-    commands:
-      - tapOn: "you@example.com"
-- runFlow:
-    when:
-      notVisible: "you@example.com"
-    commands:
-      - tapOn:
-          text: "Email"
-          index: 1
+# The placeholder is the reliable handle on the email field on both platforms. (A fallback that
+# ran when the placeholder was no longer visible fired after the tap had opened the keyboard.)
+- tapOn: "you@example.com"
 - inputText: ${EMAIL}
 # The field's return key is "send", which submits; no need to find the button under the keyboard.
 - pressKey: Enter
