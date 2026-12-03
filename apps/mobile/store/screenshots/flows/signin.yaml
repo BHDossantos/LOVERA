@@ -1,15 +1,38 @@
 # Screenshot-only: sign in with the local CI API's sandbox one-time code (MM_EXPOSE_DEV_OTP=true
 # on a throwaway API on the runner). The code is pre-filled by the app when the API returns it.
+# The sign-in card sits below the welcome copy, so scroll to it first: Maestro only sees what is
+# on screen.
 appId: com.joinlovera.app
 ---
-- tapOn:
-    text: "you@example.com"
+- scrollUntilVisible:
+    element:
+      text: "Send me a code"
+    direction: DOWN
+    timeout: 30000
+- runFlow:
+    when:
+      visible: "you@example.com"
+    commands:
+      - tapOn: "you@example.com"
+- runFlow:
+    when:
+      notVisible: "you@example.com"
+    commands:
+      - tapOn:
+          text: "Email"
+          index: 1
 - inputText: ${EMAIL}
-- hideKeyboard
-- tapOn: "Send me a code"
+# The field's return key is "send", which submits; no need to find the button under the keyboard.
+- pressKey: Enter
 - extendedWaitUntil:
-    visible: "Continue"
+    visible: "Six-digit code"
     timeout: 60000
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      text: "Continue"
+    direction: DOWN
+    timeout: 20000
 - tapOn: "Continue"
 - runFlow:
     when:

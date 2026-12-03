@@ -25,15 +25,21 @@ rm -f "$STATE"
 
 : "${PG_ADMIN_URL:?set PG_ADMIN_URL to the maintenance database of the CI PostgreSQL}"
 
+# Never leave the throwaway API running after this script, whatever happens.
+trap 'pkill -f "uvicorn app.main:app" 2>/dev/null || true' EXIT
+
 log() { echo "::group::$*" >&2; }
-endlog() { echo "::endgroup::" >&2; }
+end# Never leave the throwaway API running after this script, whatever happens.
+trap 'pkill -f "uvicorn app.main:app" 2>/dev/null || true' EXIT
+
+log() { echo "::endgroup::" >&2; }
 
 fresh_api() {
   log "fresh API for $PLATFORM $DEVICE"
   pkill -f "uvicorn app.main:app" 2>/dev/null || true
   sleep 2
   psql "$PG_ADMIN_URL" -v ON_ERROR_STOP=1 -c "DROP DATABASE IF EXISTS matchmaker WITH (FORCE)" -c "CREATE DATABASE matchmaker"
-  (cd "$REPO/apps/api" && nohup uvicorn app.main:app --host 127.0.0.1 --port 8000 >"$LOGDIR/api.log" 2>&1 &)
+  (cd "$REPO/apps/api" && nohup uvicorn app.main:app --host 127.0.0.1 --port 8000 </dev/null >"$LOGDIR/api.log" 2>&1 &)
   for _ in $(seq 1 60); do curl -sf http://127.0.0.1:8000/healthz >/dev/null && break; sleep 2; done
   curl -sf http://127.0.0.1:8000/healthz >/dev/null || { cat "$LOGDIR/api.log"; echo "API did not come up" >&2; exit 1; }
   (cd "$REPO/apps/api" && python -m app.seed)

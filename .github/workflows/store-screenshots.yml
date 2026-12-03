@@ -30,12 +30,16 @@ env:
 
 jobs:
   ios:
-    runs-on: macos-15
+    # Expo SDK 58's Swift (expo-modules-jsi) does not compile with Xcode 26.3 on macos-15: Swift 6
+    # region-isolation errors and unknown warning groups that only newer compilers know. macos-26
+    # carries the newer Xcode.
+    runs-on: macos-26
     timeout-minutes: 100
     steps:
       - uses: actions/checkout@v7
       - name: Use the newest stable Xcode on the image
         run: |
+          ls -d /Applications/Xcode*.app
           XC=$(ls -d /Applications/Xcode_*.app | grep -vi -e beta -e release_candidate -e _RC | sort -V | tail -1)
           sudo xcode-select -s "$XC"
           xcodebuild -version
@@ -104,6 +108,7 @@ jobs:
           tail -5 "$RUNNER_TEMP/xcodebuild.log"
           ls build/Build/Products/Release-iphonesimulator/
       - name: Capture on iPhone 6.9" and 6.5"
+        timeout-minutes: 45
         run: |
           set -euo pipefail
           APP=$(ls -d apps/mobile/ios/build/Build/Products/Release-iphonesimulator/*.app | head -1)
@@ -131,7 +136,8 @@ jobs:
           capture "$D65" out/ios-6.5
       - name: Check pixel sizes
         run: python3 apps/mobile/store/screenshots/check_sizes.py out/ios-6.9=1320x2868 out/ios-6.5=1284x2778,1242x2688
-      - uses: actions/upload-artifact@v7
+      - if: always()
+        uses: actions/upload-artifact@v7
         with:
           name: store-screenshots-ios
           path: out/
@@ -217,7 +223,10 @@ jobs:
         working-directory: apps/mobile/android
         run: ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon -q
       - name: Capture on a 1080x1920 phone
+        timeout-minutes: 40
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          ANDROID_EMULATOR_WAIT_TIME_BEFORE_KILL: "5"
         with:
           api-level: 34
           target: google_apis
@@ -230,7 +239,8 @@ jobs:
         run: python3 apps/mobile/store/screenshots/feature_graphic.py out/play-feature-graphic.png
       - name: Check pixel sizes
         run: python3 apps/mobile/store/screenshots/check_sizes.py out/play-phone=1080x1920
-      - uses: actions/upload-artifact@v7
+      - if: always()
+        uses: actions/upload-artifact@v7
         with:
           name: store-screenshots-android
           path: out/
