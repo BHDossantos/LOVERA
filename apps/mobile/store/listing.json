@@ -1,0 +1,27 @@
+{
+  "_about": "Store listing copy, en-US. Source of truth for store.config.js (App Store, via EAS Metadata) and fastlane/metadata/android (Google Play, via fastlane supply). Edit here, then run `python3 store/check_listing.py --write` from apps/mobile.",
+  "ios": {
+    "title": "Lovera: Verified Dating",
+    "subtitle": "A matchmaker, not a feed",
+    "promoText": "One to three verified introductions a week, each with the plain reasons it might work. Your answers stay private, and a chat opens only when you both say yes.",
+    "keywords": "singles,introductions,serious,relationship,meet,safe,rome,slow,partner,date,match,meetup,social",
+    "releaseNotes": "The first version of Lovera for iPhone. Verified introductions, private decisions, chat that opens only when it is mutual, and help planning a safe first date in a public place.",
+    "categories": [
+      "LIFESTYLE",
+      "SOCIAL_NETWORKING"
+    ]
+  },
+  "play": {
+    "title": "Lovera: Verified Dating",
+    "shortDescription": "Verified singles, a few thoughtful introductions a week, and no swiping.",
+    "releaseNotes": "The first version of Lovera for Android. Verified introductions, private decisions, chat that opens only when it is mutual, and help planning a safe first date."
+  },
+  "description": "Lovera is a matchmaker, not a feed.\n\nEvery week you get one to three introductions chosen for you, never a stack of faces to swipe through. Each one comes with three plain reasons the matchmaker thinks it could work, one honest point of friction, and the thing only meeting in person can tell you. There is no compatibility percentage, because no number like that would be honest.\n\nEVERYONE IS VERIFIED\nEvery member passes an identity check and confirms they are 18 or over before anyone sees their profile. No fake profiles, no bots, no minors.\n\nYOUR DECISIONS STAY PRIVATE\nA conversation opens only when you both say yes. If someone passes, you are never told, and neither are they.\n\nBUILT AROUND MEETING IN PERSON\nWhen you are ready, Lovera suggests times you are both free and public places to meet. You can set a check-in with a friend you trust before the date. Afterwards you give private feedback, and a second date is only revealed when you both want one.\n\nHELP THAT NEVER SPEAKS FOR YOU\nIf you ask, Lovera can suggest an opening line or translate a message. You read it, change it, and decide whether to send it. Nothing goes out as your words without you.\n\nSAFETY IS FREE AND ALWAYS ONE TAP AWAY\nYou can report or block someone from any conversation or date, follow your report in the Safety centre, and appeal a decision about your account. Verification, blocking, reporting and check-ins are never behind a paywall.\n\nYOUR DATA\nLovera never reads your phone's location: you choose your neighbourhood from a list. There are no ads and no tracking across other apps, and we do not sell your data. From inside the app you can get a copy of everything we hold about you, or delete your account.\n\nLovera is starting as an invite-only pilot in Rome, for singles who would rather meet in person than keep scrolling. Lovera is for adults 18 and over.",
+  "urls": {
+    "marketing": "https://joinlovera.com",
+    "support": "https://joinlovera.com/legal/support",
+    "privacy": "https://joinlovera.com/legal/privacy",
+    "accountDeletion": "https://joinlovera.com/legal/delete-account"
+  },
+  "copyrightHolder": null
+}

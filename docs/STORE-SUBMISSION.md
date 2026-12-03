@@ -20,7 +20,7 @@ document is ordered so that none of those happen.
 | Report a person, one tap from anywhere | `app/safety/report.tsx` |
 | Block a person, immediate and silent | Same screen, `block_now` |
 | Case status visible to the reporter | `app/safety/cases/[caseId].tsx` |
-| Moderation of user photos before display | `profile/media` moderation state |
+| Moderation | Reports go to human safety reviewers who can warn, restrict, suspend or ban (`admin/router.py` `create_action`), appeals go to a different reviewer; messages are auto-flagged for scam/abuse phrases (`conversations/service.py`). Photos are **not** pre-moderated: `complete_media` sets them `approved` on upload and staff spot-check (`profile/service.py`). Do not tell a reviewer photos are checked before display. |
 | Terms, Privacy and Community Agreement reachable in-app | `app/(app)/you/legal.tsx` |
 | No precise location collected | `blockedPermissions` in `app.config.ts` |
 | Permission purpose strings in plain language | `ios.infoPlist` and the `expo-image-picker` plugin |
@@ -192,9 +192,14 @@ that costs a full review cycle. Answer the questionnaire:
 | Unrestricted web access | No |
 | Gambling / contests | No |
 | Medical/treatment info | No |
-| Sexual content or nudity | None — profile photos are moderated |
+| Sexual content or nudity | None — the Community Agreement forbids it, reports reach human reviewers |
 | Mature/suggestive themes | Infrequent/Mild |
 | Dating app | **Yes** |
+
+Apple's 2025 questionnaire also asks about capabilities: answer **Yes** to messaging/chat and to
+user-generated content, and set the **18+ override**. Content descriptors are kept honest
+(Mature/Suggestive Infrequent/Mild, everything else None); the override is what makes it 18+.
+The same answers are in `apps/mobile/store/store.config.js` (`advisory`).
 
 **Google Play** — complete the IARC questionnaire; declare social interaction,
 user-to-user communication, and sharing of user-provided content. Expect
@@ -488,6 +493,10 @@ The second is safer. Whichever you choose, say so explicitly in the notes.
 
 ## 10. Listing copy
 
+> **Superseded (3 Dec 2026):** the listing now lives in `apps/mobile/store/listing.json`, checked
+> by `apps/mobile/store/check_listing.py`. The subtitle below is 31 characters, one over Apple's
+> limit. Kept for history.
+
 **Subtitle (30 chars):** `Verified. Explained. No swipes.`
 
 **Promotional text (170):**
@@ -524,7 +533,12 @@ The second is safer. Whichever you choose, say so explicitly in the notes.
 
 ---
 
-## 11. Screenshots — **You**
+## 11. Screenshots
+
+> **Automated (3 Dec 2026):** `.github/workflows/store-screenshots.yml` produces 6.9" (1320×2868),
+> 6.5" (1284×2778) and Play phone (1080×1920) screenshots from the release build against a
+> throwaway local API with fictional members. See `apps/mobile/store/STORE-RELEASE.md`. Apple
+> now requires 6.9", not 6.7". The notes below are kept for history.
 
 Required: 6.7" iPhone and 6.5" iPhone for Apple; phone screenshots for Play.
 Take them from the demo account so the content is real.
