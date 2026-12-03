@@ -29,10 +29,7 @@ rm -f "$STATE"
 trap 'pkill -f "uvicorn app.main:app" 2>/dev/null || true' EXIT
 
 log() { echo "::group::$*" >&2; }
-end# Never leave the throwaway API running after this script, whatever happens.
-trap 'pkill -f "uvicorn app.main:app" 2>/dev/null || true' EXIT
-
-log() { echo "::endgroup::" >&2; }
+endlog() { echo "::endgroup::" >&2; }
 
 fresh_api() {
   log "fresh API for $PLATFORM $DEVICE"
