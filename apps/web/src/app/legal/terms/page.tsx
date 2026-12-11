@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MEMBERSHIPS_ENABLED } from "@/lib/flags";
 import { DocHeader, Fact, H2, P, UL } from "../_components";
 
 export const metadata = { title: "Terms of Service · Lovera" };
@@ -6,7 +7,7 @@ export const metadata = { title: "Terms of Service · Lovera" };
 export default function Terms() {
   return (
     <>
-      <DocHeader title="Terms of Service" version="2026-12" updated="1 December 2026" />
+      <DocHeader title="Terms of Service" version="2026-12" updated="11 December 2026" />
 
       <P>
         Lovera is operated by <Fact name="entity" /> (&ldquo;we&rdquo;), registered
@@ -22,8 +23,8 @@ export default function Terms() {
         visibility.
       </P>
       <P>
-        We also host small in-person social evenings for adults in <Fact name="markets" />,
-        sold as individual tickets. Lovera has no adult content and no escort or
+        We also host small in-person social evenings for singles aged 18 and over in{" "}
+        <Fact name="markets" />, sold as individual tickets. Lovera has no adult content and no escort or
         companionship services, and we do not sell access to any particular person.
       </P>
       <P>
@@ -56,11 +57,11 @@ export default function Terms() {
         All prices are in euro. The price shown at checkout, before you confirm, is the
         whole price you pay. Our current prices are:
       </P>
+      {/* Plan prices are listed only while the web app sells plans (NEXT_PUBLIC_MEMBERSHIPS_ENABLED). */}
       <UL
         items={[
           "Verified (free): one introduction a week.",
-          "Matchmaker Pro: €39 a month, or €390 a year.",
-          "Concierge: €89 a month, or €890 a year.",
+          ...(MEMBERSHIPS_ENABLED ? ["Matchmaker Pro: €39 a month, or €390 a year.", "Concierge: €89 a month, or €890 a year."] : []),
           "Event ticket: €20 per person. Drinks are not included; guests buy their own.",
         ]}
       />
@@ -69,16 +70,20 @@ export default function Terms() {
         never see or store your full card number.
       </P>
 
-      <H2>Subscriptions</H2>
-      <UL
-        items={[
-          "A paid plan starts as soon as your payment goes through.",
-          "Monthly plans renew every month and yearly plans renew every year, at the price you agreed to, until you cancel. We will tell you before any price change applies to you.",
-          "You cancel in your account, under You → Membership. Cancelling stops the next renewal; the plan runs to the end of the period you have paid for.",
-          "Where you subscribed through Apple or Google, they take the payment and you manage or cancel the subscription in their account settings, under their refund rules.",
-          "A quiet week does not cost you an introduction. Where we cannot offer you anyone who clears your non-negotiables, we hold the credit rather than spending it.",
-        ]}
-      />
+      {MEMBERSHIPS_ENABLED && (
+        <>
+          <H2>Subscriptions</H2>
+          <UL
+            items={[
+              "A paid plan starts as soon as your payment goes through.",
+              "Monthly plans renew every month and yearly plans renew every year, at the price you agreed to, until you cancel. We will tell you before any price change applies to you.",
+              "You cancel in your account, under You → Membership. Cancelling stops the next renewal; the plan runs to the end of the period you have paid for.",
+              "Where you subscribed through Apple or Google, they take the payment and you manage or cancel the subscription in their account settings, under their refund rules.",
+              "A quiet week does not cost you an introduction. Where we cannot offer you anyone who clears your non-negotiables, we hold the credit rather than spending it.",
+            ]}
+          />
+        </>
+      )}
 
       <H2>Event tickets</H2>
       <UL
@@ -98,8 +103,12 @@ export default function Terms() {
         </Link>
         , which is part of these terms. In short: if we cancel or move an event, you get a
         full refund; you can cancel your own ticket for a full refund up to{" "}
-        <Fact name="eventRefundCutoff" /> before it starts; and you can cancel a plan at any
-        time, with access running to the end of the period you paid for.
+        <Fact name="eventRefundCutoff" /> before it starts
+        {MEMBERSHIPS_ENABLED ? (
+          <>; and you can cancel a plan at any time, with access running to the end of the period you paid for.</>
+        ) : (
+          "."
+        )}
       </P>
       <P>
         Statutory withdrawal and refund rights, where they apply to you, are unaffected.{" "}

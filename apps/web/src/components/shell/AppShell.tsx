@@ -65,6 +65,9 @@ export function AppShell({ children, title }: { children: React.ReactNode; title
                 Console
               </Link>
             )}
+            <Link href="/events" className="rounded-full px-3 py-2 text-sm font-semibold text-ink-secondary hover:bg-surface-muted">
+              Events
+            </Link>
             <Link href="/notifications" aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`} className="relative rounded-full px-3 py-2 text-ink-secondary hover:bg-surface-muted">
               <Icon name="bell" className="h-5 w-5" />
               {unread > 0 && <span aria-hidden className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full bg-caution" />}
