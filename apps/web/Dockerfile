@@ -3,7 +3,9 @@ WORKDIR /app
 # Rewrite and WebSocket targets are resolved at build time by next.config.ts.
 ARG API_ORIGIN=http://api:8000
 ARG NEXT_PUBLIC_WS_URL=ws://localhost:8000/v1/realtime/ws
-ENV API_ORIGIN=$API_ORIGIN NEXT_PUBLIC_WS_URL=$NEXT_PUBLIC_WS_URL NEXT_TELEMETRY_DISABLED=1
+# "true" brings back the paid memberships on the web (src/lib/flags.ts). Off by default.
+ARG NEXT_PUBLIC_MEMBERSHIPS_ENABLED=false
+ENV API_ORIGIN=$API_ORIGIN NEXT_PUBLIC_WS_URL=$NEXT_PUBLIC_WS_URL NEXT_PUBLIC_MEMBERSHIPS_ENABLED=$NEXT_PUBLIC_MEMBERSHIPS_ENABLED NEXT_TELEMETRY_DISABLED=1
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .

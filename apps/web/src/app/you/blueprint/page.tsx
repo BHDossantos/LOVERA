@@ -6,6 +6,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError, get, post } from "@/lib/api";
 import { useRequireMember } from "@/lib/auth";
 import { AppShell } from "@/components/shell/AppShell";
+import { MEMBERSHIPS_ENABLED } from "@/lib/flags";
 import { Button, Card, EmptyState, ErrorState, EvidenceLabel, LinkButton, PageTitle, Select, Skeleton, StatusBanner, TierPill } from "@/components/ui";
 import { formatDate } from "@/lib/format";
 import type { Strength } from "@/lib/types";
@@ -119,7 +120,7 @@ export default function BlueprintPage() {
                 Start a refresh interview
               </Button>
             ) : (
-              <StatusBanner type="info" title="Part of Matchmaker Pro" body="Free members can still correct any inference on this page." action={<LinkButton href="/you/membership" variant="ghost">See what membership includes</LinkButton>} />
+              <StatusBanner type="info" title={MEMBERSHIPS_ENABLED ? "Part of Matchmaker Pro" : "Not included in the free plan"} body="Free members can still correct any inference on this page." action={MEMBERSHIPS_ENABLED ? <LinkButton href="/you/membership" variant="ghost">See what membership includes</LinkButton> : undefined} />
             )}
           </Card>
           {b.preferences.length > 0 && (

@@ -8,6 +8,7 @@ import { ApiError, newIdempotencyKey, post } from "@/lib/api";
 import { useRequireMember } from "@/lib/auth";
 import type { Message } from "@/lib/types";
 import { AppShell } from "@/components/shell/AppShell";
+import { MEMBERSHIPS_ENABLED } from "@/lib/flags";
 import { Button, Card, ChoiceCard, ErrorState, Field, LinkButton, Select, Skeleton, StatusBanner, TextArea } from "@/components/ui";
 import { ConversationHeader } from "@/components/messages/ConversationHeader";
 import { GOALS, TONES, TRANSLATION_LANGS, type Draft, type TranslationLang } from "@/components/messages/types";
@@ -84,10 +85,10 @@ export default function AssistantPage({ params }: { params: Promise<{ conversati
             {ended && <StatusBanner type="info" title="This conversation has ended" body="Drafting is off. Safety and account tools still work." action={<LinkButton href={`/messages/${id}`} variant="secondary">Back to the conversation</LinkButton>} />}
             {paywall && (
               <Card className="border-context">
-                <p className="font-semibold text-ink">The AI Wingman is part of Matchmaker Pro</p>
-                <p className="mt-1 text-sm text-ink-secondary">Manual messaging is always free. If you'd like editable drafts and translations, see the plans.</p>
+                <p className="font-semibold text-ink">{MEMBERSHIPS_ENABLED ? "The AI Wingman is part of Matchmaker Pro" : "The AI Wingman is not included in the free plan"}</p>
+                <p className="mt-1 text-sm text-ink-secondary">Manual messaging is always free.{MEMBERSHIPS_ENABLED ? " If you'd like editable drafts and translations, see the plans." : ""}</p>
                 <div className="mt-3 flex flex-wrap gap-2">
-                  <LinkButton href="/you/membership">See membership</LinkButton>
+                  {MEMBERSHIPS_ENABLED && <LinkButton href="/you/membership">See membership</LinkButton>}
                   <LinkButton href={`/messages/${id}`} variant="secondary">
                     Write it myself
                   </LinkButton>
