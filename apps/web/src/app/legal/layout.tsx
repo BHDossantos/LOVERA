@@ -28,6 +28,9 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
             Lovera
           </Link>
           <nav className="flex flex-wrap gap-4 text-sm">
+            <Link href="/how-it-works" className="text-action hover:underline">
+              How it works
+            </Link>
             {DOCS.map((d) => (
               <Link key={d.href} href={d.href} className="text-action hover:underline">
                 {d.label}
