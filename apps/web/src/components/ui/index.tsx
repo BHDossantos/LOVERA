@@ -187,7 +187,7 @@ export function MatchReason({ label, strength, text }: { label: string; strength
 
 export function VerificationBadge({ verified, small }: { verified: boolean; small?: boolean }) {
   return (
-    <span className={cx("inline-flex items-center gap-1 rounded-full font-semibold", verified ? "bg-success-soft text-success" : "bg-surface-muted text-ink-secondary", small ? "px-2 py-0.5 text-xs" : "px-3 py-1 text-sm")} title={verified ? "Identity and 18+ checked by the verification vendor. Not a background check." : "Not yet verified"}>
+    <span className={cx("inline-flex items-center gap-1 rounded-full font-semibold", verified ? "bg-success-soft text-success" : "bg-surface-muted text-ink-secondary", small ? "px-2 py-0.5 text-xs" : "px-3 py-1 text-sm")} title={verified ? "Identity and 18+ checked before joining the pool. Not a background check." : "Not yet verified"}>
       <span aria-hidden>{verified ? "✓" : "○"}</span>
       {verified ? "Verified" : "Unverified"}
     </span>
