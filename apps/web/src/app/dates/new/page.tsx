@@ -6,6 +6,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError, get, post } from "@/lib/api";
 import { useRequireMember } from "@/lib/auth";
 import { AppShell } from "@/components/shell/AppShell";
+import { MEMBERSHIPS_ENABLED } from "@/lib/flags";
 import { Button, Card, ChoiceCard, EmptyState, ErrorState, LinkButton, PageTitle, Select, Skeleton, StatusBanner } from "@/components/ui";
 import { planTimeLine } from "@/lib/format";
 import { shortWhen, type Overlap, type OverlapsOut } from "@/components/dates/shared";
@@ -78,7 +79,7 @@ function PlannerInner() {
         <>
           {plan.status !== "draft" && plan.starts_at && <StatusBanner type="info" title="There is already a proposal on the table" body={`${plan.venue?.name ?? "A venue"} on ${planTimeLine(plan.starts_at, plan.timezone)}. Choosing a new window sends a change that ${plan.other_display_name} must reconfirm.`} action={<LinkButton href={`/dates/${plan.id}`} variant="secondary">See the current proposal</LinkButton>} />}
           {!concierge && (
-            <StatusBanner type="info" title="Manual planning (free)" body="You see up to three overlapping windows and one venue suggestion. Matchmaker Pro adds the full overlap list and a balanced shortlist of three public venues." action={<LinkButton href="/you/membership" variant="ghost">See what membership includes</LinkButton>} />
+            <StatusBanner type="info" title="Manual planning (free)" body={MEMBERSHIPS_ENABLED ? "You see up to three overlapping windows and one venue suggestion. Matchmaker Pro adds the full overlap list and a balanced shortlist of three public venues." : "You see up to three overlapping windows and one venue suggestion."} action={MEMBERSHIPS_ENABLED ? <LinkButton href="/you/membership" variant="ghost">See what membership includes</LinkButton> : undefined} />
           )}
           <Card className="mb-4">
             <h2 className="mb-1 font-bold">Overlapping windows in the next two weeks</h2>

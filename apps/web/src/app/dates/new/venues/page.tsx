@@ -6,6 +6,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError, get, newIdempotencyKey, post } from "@/lib/api";
 import { useRequireMember } from "@/lib/auth";
 import { AppShell } from "@/components/shell/AppShell";
+import { MEMBERSHIPS_ENABLED } from "@/lib/flags";
 import { Button, Card, EmptyState, ErrorState, LinkButton, PageTitle, Select, Skeleton, StatusBanner, cx } from "@/components/ui";
 import { planTimeLine } from "@/lib/format";
 import { DATE_STYLES, VenueCard, shortWhen, useDatePlan, type VenuesOut } from "@/components/dates/shared";
@@ -65,7 +66,7 @@ function VenuesInner() {
       <ErrorState error={error} retry={error?.code === "VERSION_MISMATCH" ? () => plan.refetch() : undefined} />
       {plan.data && (
         <>
-          {!concierge && <StatusBanner type="info" title="One suggestion on the free plan" body="Matchmaker Pro balances travel for both of you across three public options. Manual planning always works." action={<LinkButton href="/you/membership" variant="ghost">See membership</LinkButton>} />}
+          {!concierge && <StatusBanner type="info" title="One suggestion on the free plan" body={MEMBERSHIPS_ENABLED ? "Matchmaker Pro balances travel for both of you across three public options. Manual planning always works." : "Manual planning always works."} action={MEMBERSHIPS_ENABLED ? <LinkButton href="/you/membership" variant="ghost">See membership</LinkButton> : undefined} />}
           <Card className="mb-4">
             <h2 className="mb-2 font-bold">Date style</h2>
             <div className="flex flex-wrap gap-2" role="group" aria-label="Date style">

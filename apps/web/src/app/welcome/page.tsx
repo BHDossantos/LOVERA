@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { ApiError, post } from "@/lib/api";
 import { campaignCodeFromSearch } from "@/lib/acquisition";
 import { nextOnboardingPath, useAuth } from "@/lib/auth";
-import { Button, Card, ErrorState, Field, Hero, TextInput } from "@/components/ui";
+import { Button, Card, ErrorState, Field, Hero, LinkButton, TextInput } from "@/components/ui";
 
 /** O01 Welcome + sign-in. No profiles or pricing before the member understands the outcome and method. */
 export default function Welcome() {
@@ -83,6 +83,13 @@ export default function Welcome() {
           ))}
         </ul>
         <Card className="mt-8">
+          <h2 className="display mb-1 text-2xl font-bold">Rather meet in person first?</h2>
+          <p className="mb-4 text-sm text-ink-secondary">Lovera hosts small evenings in Rome for singles aged 18 and over. Tickets are sold per evening.</p>
+          <LinkButton href="/events" variant="secondary" fullWidth>
+            See upcoming events
+          </LinkButton>
+        </Card>
+        <Card className="mt-4">
           <h2 className="display mb-1 text-2xl font-bold">Start your Dating Blueprint</h2>
           <p className="mb-4 text-sm text-ink-secondary">Sign in with a one-time code. Verification and the Blueprint take about ten minutes.</p>
           <ErrorState error={error} />

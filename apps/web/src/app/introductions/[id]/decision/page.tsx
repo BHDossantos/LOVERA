@@ -6,6 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ApiError, newIdempotencyKey, post } from "@/lib/api";
 import { useRequireMember } from "@/lib/auth";
 import { AppShell } from "@/components/shell/AppShell";
+import { MEMBERSHIPS_ENABLED } from "@/lib/flags";
 import { Button, Card, ErrorState, LinkButton, StatusBanner, Toggle } from "@/components/ui";
 import { IntroductionHeader } from "@/components/introductions/IntroductionHeader";
 import { IntroductionLoading, IntroductionUnavailable } from "@/components/introductions/IntroductionStates";
@@ -80,11 +81,17 @@ export default function DecisionPage({ params }: { params: Promise<{ id: string 
               <ErrorState error={error} />
               {error?.code === "FORBIDDEN" && error.body.capability && (
                 <Card className="border-context">
-                  <p className="font-semibold text-ink">Deciding on curated introductions is part of Matchmaker Pro</p>
-                  <p className="mt-1 text-sm text-ink-secondary">Your trial introduction has been used. Safety tools, messaging after a mutual yes and manual date planning stay free.</p>
-                  <LinkButton href="/you/membership" className="mt-3" variant="secondary">
-                    See membership options
-                  </LinkButton>
+                  <p className="font-semibold text-ink">{MEMBERSHIPS_ENABLED ? "Deciding on curated introductions is part of Matchmaker Pro" : "Your trial introduction has been used"}</p>
+                  <p className="mt-1 text-sm text-ink-secondary">{MEMBERSHIPS_ENABLED ? "Your trial introduction has been used. " : ""}Safety tools, messaging after a mutual yes and manual date planning stay free.</p>
+                  {MEMBERSHIPS_ENABLED ? (
+                    <LinkButton href="/you/membership" className="mt-3" variant="secondary">
+                      See membership options
+                    </LinkButton>
+                  ) : (
+                    <LinkButton href="/events" className="mt-3" variant="secondary">
+                      Meet people at an event
+                    </LinkButton>
+                  )}
                 </Card>
               )}
               <Card as="section" aria-labelledby="privacy">

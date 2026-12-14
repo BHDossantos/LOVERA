@@ -6,8 +6,9 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError, get, newIdempotencyKey, post } from "@/lib/api";
 import { useAuth, useRequireMember } from "@/lib/auth";
 import { AppShell } from "@/components/shell/AppShell";
-import { Button, Card, ErrorState, KeyValue, Modal, PageTitle, Select, Skeleton, StatusBanner, cx } from "@/components/ui";
+import { Button, Card, ErrorState, KeyValue, LinkButton, Modal, PageTitle, Select, Skeleton, StatusBanner, cx } from "@/components/ui";
 import { euro, formatDate } from "@/lib/format";
+import { MEMBERSHIPS_ENABLED } from "@/lib/flags";
 import type { Capabilities } from "@/lib/types";
 
 /**
@@ -22,6 +23,10 @@ import type { Capabilities } from "@/lib/types";
  * The cadence toggle shows annual as a **price**, with the per-month equivalent beside it, rather
  * than as a percentage off a base nobody states. "Save 17%" is how subscription pricing hides the
  * number that matters.
+ *
+ * With `NEXT_PUBLIC_MEMBERSHIPS_ENABLED` off (the default) the plan ladder is not offered: the page
+ * still shows the member's current plan, credits and, for anyone already paying, renewal and
+ * cancellation, and points to the €20 event tickets instead of a checkout.
  */
 type Price = { cents: number; monthly_equivalent_cents: number; period_days: number };
 type Plan = {
@@ -144,7 +149,17 @@ export default function MembershipPage() {
             )}
           </Card>
 
-          {!ent.paid && (
+          {!ent.paid && !MEMBERSHIPS_ENABLED && (
+            <Card className="mb-4">
+              <h2 className="display mb-1 text-xl font-bold">Meet people at an event</h2>
+              <p className="mb-3 text-sm text-ink-secondary">We are not selling memberships on the web right now. Lovera hosts small in-person evenings in Rome for singles aged 18 and over, at €20 a ticket.</p>
+              <LinkButton href="/events" variant="secondary">
+                See upcoming events
+              </LinkButton>
+            </Card>
+          )}
+
+          {!ent.paid && MEMBERSHIPS_ENABLED && (
             <>
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <h2 className="display text-2xl font-bold">Choose a plan</h2>

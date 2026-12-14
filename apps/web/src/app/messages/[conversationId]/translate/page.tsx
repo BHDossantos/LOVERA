@@ -8,6 +8,7 @@ import { useRequireMember } from "@/lib/auth";
 import { LANG_LABEL } from "@/lib/format";
 import type { Message } from "@/lib/types";
 import { AppShell } from "@/components/shell/AppShell";
+import { MEMBERSHIPS_ENABLED } from "@/lib/flags";
 import { Button, Card, ErrorState, Field, LinkButton, Select, Skeleton, StatusBanner, TextArea, cx } from "@/components/ui";
 import { ConversationHeader } from "@/components/messages/ConversationHeader";
 import { TRANSLATION_LANGS, type History, type TranslationLang, type TranslationResult } from "@/components/messages/types";
@@ -85,10 +86,10 @@ export default function TranslatePage({ params }: { params: Promise<{ conversati
             <p className="text-sm text-ink-secondary">English, Italian, Spanish and Portuguese for now. A translation is a preview: it goes into your composer for review and is never sent on its own.</p>
             {paywall && (
               <Card className="border-context">
-                <p className="font-semibold text-ink">Translation is part of Matchmaker Pro</p>
+                <p className="font-semibold text-ink">{MEMBERSHIPS_ENABLED ? "Translation is part of Matchmaker Pro" : "Translation is not included in the free plan"}</p>
                 <p className="mt-1 text-sm text-ink-secondary">Messaging in any language you share is always free.</p>
                 <div className="mt-3 flex flex-wrap gap-2">
-                  <LinkButton href="/you/membership">See membership</LinkButton>
+                  {MEMBERSHIPS_ENABLED && <LinkButton href="/you/membership">See membership</LinkButton>}
                   <LinkButton href={`/messages/${id}`} variant="secondary">
                     Back to the conversation
                   </LinkButton>

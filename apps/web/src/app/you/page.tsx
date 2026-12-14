@@ -7,6 +7,7 @@ import { useAuth, useRequireMember } from "@/lib/auth";
 import { AppShell } from "@/components/shell/AppShell";
 import { Button, Card, PageTitle, Skeleton, VerificationBadge } from "@/components/ui";
 import { INTENT_LABEL } from "@/lib/format";
+import { MEMBERSHIPS_ENABLED } from "@/lib/flags";
 
 const LINKS: { href: string; label: string; body: string }[] = [
   { href: "/you/profile", label: "Profile", body: "Exactly what introductions see, and what stays private." },
@@ -18,7 +19,9 @@ const LINKS: { href: string; label: string; body: string }[] = [
   { href: "/you/availability", label: "Availability & readiness", body: "When you could realistically meet, and whether you are open to introductions." },
   { href: "/you/travel", label: "Travel mode", body: "Time-bounded matching in another city (after the pilot)." },
   { href: "/you/verification", label: "Verification", body: "Status, expiry and what each badge does and doesn't mean." },
-  { href: "/you/membership", label: "Membership & credits", body: "One transparent price, protected credits, cancel in-app." },
+  MEMBERSHIPS_ENABLED
+    ? { href: "/you/membership", label: "Membership & credits", body: "One transparent price, protected credits, cancel in-app." }
+    : { href: "/events", label: "Events", body: "Small in-person evenings in Rome for singles. €20 a ticket." },
   { href: "/you/settings", label: "Language, alerts & accessibility", body: "Locale, time zone, quiet hours, text size, motion, contrast." },
   { href: "/you/privacy", label: "Privacy & account", body: "Visibility map, consents, export, pause, delete." },
   { href: "/you/passport", label: "Dating Passport", body: "A revocable share link for a friend's second opinion (later)." },
