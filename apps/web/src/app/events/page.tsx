@@ -6,7 +6,7 @@ import { eventDateLabel, safeTicketUrl, upcomingEvents, type LoveraEvent } from 
 
 export const metadata: Metadata = {
   title: "Events · Lovera",
-  description: "Small in-person evenings in Rome for singles aged 18 and over. €20 a ticket.",
+  description: "Upcoming in-person evenings in Rome for singles aged 18 and over.",
 };
 
 // Past events drop off the list without a redeploy: the page is re-rendered at most hourly.
@@ -30,7 +30,7 @@ export default function EventsPage() {
             Lovera
           </Link>
           <Link href="/welcome" className="text-sm font-semibold text-action hover:underline">
-            Join the list
+            Explore Lovera
           </Link>
         </div>
       </header>
@@ -43,8 +43,8 @@ export default function EventsPage() {
         {events.length === 0 ? (
           <EmptyState
             title="Next events announced soon"
-            body="We post new evenings here as soon as the date and venue are confirmed. Join the list in the meantime; it's free."
-            action={<LinkButton href="/welcome">Join the list</LinkButton>}
+            body="No events are scheduled yet. Check back here for confirmed dates."
+            action={<LinkButton href="/welcome">Explore Lovera</LinkButton>}
           />
         ) : (
           <ul className="space-y-4" aria-label="Upcoming events">
