@@ -42,6 +42,9 @@ export function ProfileCard({ profile, compact }: { profile: ProfileSnapshot; co
           <VerificationBadge verified={profile.verified} small />
         </div>
         <p className="mt-1 text-ink-secondary">{facts.join(" · ")}</p>
+        {/* What the badge means, said once on the card, not only in a hover title that phones never
+            show. Members trust a badge more when it says what was checked and what wasn't. */}
+        {profile.verified && <p className="mt-1 text-xs text-ink-tertiary">Verified: identity and 18+ were checked before {profile.display_name} could be introduced. Not a background check.</p>}
         <dl className="mt-3 grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
           {profile.intent && (
             <div>

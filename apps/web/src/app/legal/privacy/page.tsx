@@ -29,7 +29,7 @@ export default function Privacy() {
         items={[
           <><strong>Email address</strong> — to create your account and sign you in. Legal basis: performance of the contract.</>,
           <><strong>Date of birth</strong> — to enforce the 18+ gate and to show your age to introductions. Legal basis: legal obligation and contract.</>,
-          <><strong>Identity verification result</strong> — a verified / not verified answer, an over-18 answer, a vendor reference and the date. Legal basis: contract and our legitimate interest in keeping fakes and minors out.</>,
+          <><strong>Identity verification result</strong> — a verified / not verified answer, an over-18 answer, a reference to the check and the date. Legal basis: contract and our legitimate interest in keeping fakes and minors out.</>,
           <><strong>Coarse location</strong> — your city and a neighbourhood-sized zone. Used only to show distance as a band. Legal basis: contract.</>,
           <><strong>Photos and profile text</strong> — what you choose to show. Legal basis: contract.</>,
           <><strong>Blueprint answers</strong> — what you tell us about what you want. Legal basis: contract.</>,
@@ -112,7 +112,7 @@ export default function Privacy() {
 
       <H2>Your rights</H2>
       <P>
-        You can exercise all of these in the app, under <strong>You → Your data</strong>,
+        You can exercise all of these in the app, under <strong>You → Privacy &amp; account</strong>,
         without emailing anyone:
       </P>
       <UL
