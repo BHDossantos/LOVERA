@@ -87,3 +87,34 @@ test("successful OTP clears the campaign even when loading the member subsequent
   await expect(page).toHaveURL(/\/welcome$/);
   expect(verifies).toEqual([{ ...ordinaryVerify, campaign_code: "rome-partners" }]);
 });
+
+test("welcome keeps the email and recovers when code delivery cannot be confirmed", async ({ page }) => {
+  const starts: Record<string, unknown>[] = [];
+  const email = "welcome-recovery@example.test";
+  await page.route("**/api/auth/start", async (route) => {
+    starts.push(route.request().postDataJSON());
+    if (starts.length === 1) {
+      await route.fulfill({ status: 503, json: { error: { code: "UNAVAILABLE", message: "Unavailable" } } });
+    } else {
+      await route.fulfill({ json: { challenge_id: "welcome-recovery", dev_code: null } });
+    }
+  });
+
+  await page.goto("/welcome");
+  const field = page.getByLabel("Email");
+  const send = page.getByRole("button", { name: "Send me a code" });
+  await field.fill(email);
+  await send.click();
+  const alert = page.locator("#send-code-error");
+  await expect(alert).toHaveAttribute("role", "alert");
+  await expect(alert).toContainText("try again");
+  await expect(field).toBeEnabled();
+  await expect(field).toHaveValue(email);
+  await expect(field).toHaveAttribute("aria-describedby", "send-code-error");
+  await expect(page.getByRole("button", { name: "Continue", exact: true })).toHaveCount(0);
+
+  await send.click();
+  await expect(page.getByLabel("Code sent to " + email)).toHaveValue("");
+  await expect(alert).toHaveCount(0);
+  expect(starts).toEqual([{ email }, { email }]);
+});
