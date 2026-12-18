@@ -27,7 +27,8 @@
         "releaseStatus": "completed"
       },
       "ios": {
-        "appleTeamId": "XLRMB5G792"
+        "appleTeamId": "XLRMB5G792",
+        "metadataPath": "./store/store.config.js"
       }
     }
   }

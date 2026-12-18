@@ -12,6 +12,7 @@ const DOCS = [
   { href: "/legal/privacy", label: "Privacy" },
   { href: "/legal/community", label: "Community" },
   { href: "/legal/delete-account", label: "Delete account" },
+  { href: "/legal/support", label: "Support" },
 ];
 
 /**

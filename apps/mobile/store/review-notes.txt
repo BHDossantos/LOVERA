@@ -1,0 +1,27 @@
+Lovera is an invite-only, verified introduction service for adults (18+), starting in Rome. Members receive one to three introductions a week instead of browsing profiles. A conversation opens only when both people say yes.
+
+SIGNING IN
+Sign-in uses a six-digit code sent by email. The demo account in the Sign-In Information fields accepts the fixed code given there, so no mailbox is needed: enter the email, tap "Send me a code", enter the code, tap "Continue". The demo account is already verified and onboarded, with an introduction and an open conversation, so you see the product rather than an empty state.
+
+AGE AND IDENTITY
+Every member confirms a date of birth on the account step; anyone under 18 is refused and the attempt is recorded (server-side, not only in the app). Every member's identity and age are then checked before anyone sees their profile. In this build identity is checked by a member of our team, not a third-party vendor.
+
+REPORT, BLOCK AND SAFETY
+- Report and Block are on every conversation, and Report (with the option to block at the same time) is on every date. Blocking takes effect immediately and the other person is not told.
+- The Safety centre (You tab > Safety centre) lets a member report someone, see the status of their reports, and manage blocks. It shows the local emergency number first.
+- Before a date a member can set a check-in with a trusted contact.
+- Every report gets a receipt. Reports are read by people on our safety team, who can warn, restrict, suspend or ban an account. A member can appeal a decision about their account, and the appeal is decided by a different reviewer from the one who made the original decision.
+- Messages are screened automatically for common scam and abuse phrases and flagged for review. Members can also report a profile or a message at any time.
+- Our Community Agreement, Terms and Privacy Notice are linked at the bottom of the You tab ("Terms, Privacy Notice and Community Agreement"), and at https://joinlovera.com/legal/community.
+
+ACCOUNT DELETION
+You tab > "Delete my account" deletes the account in the app, after a 14-day grace period the member can cancel. The same is available on the web at https://joinlovera.com/legal/delete-account.
+
+PERMISSIONS
+Camera and photo library: to add profile photos. Notifications: new introductions, replies and safety messages. The app never asks for location; members choose their neighbourhood from a list.
+
+PURCHASES
+This build sells nothing. There is no purchase screen and no link to buy anything outside the app.
+
+AI FEATURES
+On request, the app can suggest an opening line or translate a message. The member reviews and edits it; nothing is sent without the member pressing Send.
