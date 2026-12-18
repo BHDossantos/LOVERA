@@ -16,6 +16,7 @@ export default function Welcome() {
   const [challenge, setChallenge] = useState<{ challenge_id: string; dev_code: string | null } | null>(null);
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
+  const [sendError, setSendError] = useState<string | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
 
   useEffect(() => {
@@ -26,12 +27,16 @@ export default function Welcome() {
     e.preventDefault();
     setBusy(true);
     setError(null);
+    setSendError(null);
     try {
       const data = await post<{ challenge_id: string; dev_code: string | null }>("/auth/start", { email });
+      if (!data?.challenge_id) throw new Error("Missing sign-in challenge");
       setChallenge(data);
-      if (data.dev_code) setCode(data.dev_code);
+      setCode(data.dev_code ?? "");
     } catch (err) {
-      setError(err as ApiError);
+      setSendError(err instanceof ApiError && err.status === 429
+        ? "Too many code requests. Wait a few minutes before trying again."
+        : "We couldn’t confirm your sign-in code was sent. Check your connection and try again in a moment.");
     } finally {
       setBusy(false);
     }
@@ -86,10 +91,11 @@ export default function Welcome() {
           <h2 className="display mb-1 text-2xl font-bold">Start your Dating Blueprint</h2>
           <p className="mb-4 text-sm text-ink-secondary">Sign in with a one-time code. Verification and the Blueprint take about ten minutes.</p>
           <ErrorState error={error} />
+          {sendError && <p id="send-code-error" role="alert" className="mb-4 text-sm text-ink">{sendError}</p>}
           {!challenge ? (
             <form onSubmit={start}>
               <Field label="Email" htmlFor="email">
-                <TextInput id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
+                <TextInput id="email" disabled={busy} aria-describedby={sendError ? "send-code-error" : undefined} type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
               </Field>
               <Button type="submit" fullWidth loading={busy}>
                 Send me a code
