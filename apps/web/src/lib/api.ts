@@ -87,6 +87,22 @@ export function deviceId() {
   }
 }
 
+/** Statuses that mean the refresh token itself was refused, not that the API is unavailable. */
+export function sessionRejected(status: number) {
+  return status === 400 || status === 401 || status === 403 || status === 422;
+}
+
+const UNREACHABLE: ApiErrorBody = {
+  code: "DEPENDENCY_UNAVAILABLE",
+  message: "We can't reach Lovera right now. Please try again in a few minutes.",
+  retryable: true,
+};
+
+/** Whether the browser itself says it has no connection. Unknown counts as online. */
+function browserOffline() {
+  return typeof navigator !== "undefined" && navigator.onLine === false;
+}
+
 export async function refreshSession(): Promise<boolean> {
   if (refreshing) return refreshing;
   refreshing = (async () => {
@@ -102,7 +118,10 @@ export async function refreshSession(): Promise<boolean> {
         body: JSON.stringify({ refresh_token: refresh, device_id: deviceId() }),
       });
       if (!res.ok) {
-        clearSession();
+        // Only a definite "no" from the API ends the session. A 5xx or 429 while the API is down,
+        // waking up or being redeployed used to sign every returning member out, and getting back
+        // in needs an emailed code, which the same outage cannot send.
+        if (sessionRejected(res.status)) clearSession();
         return false;
       }
       const data = await res.json();
@@ -141,7 +160,12 @@ export async function api<T = unknown>(path: string, opts: Options = {}): Promis
   try {
     res = await fetch(`${BASE}${path}`, { method: opts.method ?? "GET", headers, body: opts.body === undefined ? undefined : JSON.stringify(opts.body) });
   } catch {
-    throw new ApiError(0, { code: "OFFLINE", message: "You appear to be offline. Nothing was lost.", retryable: true });
+    // fetch only throws when no response came back. That is the visitor's connection when the
+    // browser says it is offline; otherwise it is our side (for example the API host is down), and
+    // telling someone on a working connection that *they* are offline sends them looking in the
+    // wrong place.
+    if (browserOffline()) throw new ApiError(0, { code: "OFFLINE", message: "You appear to be offline. Nothing was lost.", retryable: true });
+    throw new ApiError(0, UNREACHABLE);
   }
   if (res.status === 401 && opts.retry !== false) {
     const ok = await refreshSession();
@@ -153,7 +177,9 @@ export async function api<T = unknown>(path: string, opts: Options = {}): Promis
   try {
     data = text ? JSON.parse(text) : null;
   } catch {
-    data = { error: { code: "INTERNAL", message: "Unexpected response." } };
+    // A body that is not JSON comes from something in front of the API (the web server's proxy or
+    // the host's error page), not from the API. On a 5xx that means the API is unavailable.
+    data = { error: res.status >= 500 ? UNREACHABLE : { code: "INTERNAL", message: "Unexpected response." } };
   }
   if (!res.ok) {
     const err = (data as { error?: ApiErrorBody })?.error ?? { code: "INTERNAL", message: "Something went wrong." };
