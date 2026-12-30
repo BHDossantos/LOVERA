@@ -34,7 +34,7 @@ export default function DateFeedback() {
   const router = useRouter();
   const qc = useQueryClient();
 
-  const [attendance, setAttendance] = useState("attended");
+  const [attendance, setAttendance] = useState<string | null>(null);
   const [feltSafe, setFeltSafe] = useState<boolean | null>(null);
   const [enjoyed, setEnjoyed] = useState<string | null>(null);
   const [second, setSecond] = useState<string | null>(null);
@@ -50,9 +50,10 @@ export default function DateFeedback() {
   });
 
   const met = attendance === "attended";
-  const canSubmit = attendance !== "not_yet" && (!met || second !== null);
+  const canSubmit = attendance !== null && attendance !== "not_yet" && (!met || second !== null);
 
   const submit = async () => {
+    if (!canSubmit || busy) return;
     setBusy(true);
     setError(null);
     try {
@@ -174,7 +175,9 @@ export default function DateFeedback() {
       </Card>
 
       <Button disabled={!canSubmit} loading={busy} onPress={submit}>
-        {attendance === "not_yet"
+        {attendance === null
+          ? "Choose whether the date happened"
+          : attendance === "not_yet"
           ? "Come back after the date"
           : met && second === null
             ? "Answer the second-date question first"
