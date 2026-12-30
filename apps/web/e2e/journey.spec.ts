@@ -152,7 +152,12 @@ test.describe.serial("member journey", () => {
     sql(`update date_plans set starts_at = now() - interval '3 hours', ends_at = now() - interval '1 hour' where id = '${planId}'`);
     const answer = async (p: Page) => {
       await p.goto(`/dates/${planId}/feedback`);
+      await expect(p.getByRole("button", { name: "Choose whether the date happened" })).toBeDisabled();
+      await expect(p.getByRole("radio", { name: /We met/ })).toHaveAttribute("aria-checked", "false");
+      await expect(p.getByRole("radiogroup", { name: "Second date" })).toHaveCount(0);
+      await expect(p.getByRole("link", { name: "Report or block now" })).toBeVisible();
       await p.getByRole("radio", { name: /We met/ }).click();
+      await expect(p.getByRole("button", { name: "Answer the second-date question first" })).toBeDisabled();
       await p.getByRole("radiogroup", { name: "Felt safe" }).getByRole("radio").first().click();
       await p.getByRole("radiogroup", { name: "Enjoyed" }).getByRole("radio").first().click();
       await p.getByRole("radiogroup", { name: "Second date" }).getByRole("radio", { name: /^yes$/i }).click();
