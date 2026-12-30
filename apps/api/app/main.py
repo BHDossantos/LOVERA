@@ -45,9 +45,13 @@ def create_schema() -> None:
 
 
 def check_production_secrets() -> None:
-    """Reject publicly known signing keys before accepting production traffic."""
+    """Reject publicly known signing keys before accepting traffic on any deployed environment.
+
+    Staging counts. It is the posture a public build is pointed at, and a staging API signing
+    tokens with the committed default key lets anyone mint an admin token for it.
+    """
     settings = get_settings()
-    if not settings.is_production:
+    if settings.env in ("local", "development", "test"):
         return
     # Both webhook endpoints remain mounted even with manual identity review or
     # disabled checkout, so their keys must also be private.
@@ -55,7 +59,7 @@ def check_production_secrets() -> None:
         value = getattr(settings, field)
         default = type(settings).model_fields[field].default
         if value == default or len(value.strip()) < 32:
-            raise RuntimeError(f"MM_{field.upper()} must be a private signing secret of at least 32 characters in production.")
+            raise RuntimeError(f"MM_{field.upper()} must be a private signing secret of at least 32 characters in {settings.env}.")
 
 
 def check_mail_transport() -> None:

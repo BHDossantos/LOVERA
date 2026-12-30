@@ -123,8 +123,18 @@ def cancel(data: CancelIn, principal: Principal = Depends(current_principal), db
 @router.post("/subscriptions/sandbox/pay")
 def sandbox_pay(data: SandboxPayIn, principal: Principal = Depends(current_principal), db: Session = Depends(get_db, scope="function")) -> dict:
     settings = get_settings()
-    if settings.is_production or settings.payments_provider != "sandbox":
+    # Only where nobody real can reach it. "Not production" used to be the test, which left this
+    # open on staging, the posture a public build is pointed at: any signed-in member could press
+    # "Pay" here and start a paid plan without paying anything.
+    if settings.env not in ("local", "development", "test") or settings.payments_provider != "sandbox":
         raise ApiError("NOT_FOUND")
+    from sqlalchemy import select
+
+    from app.models.billing import CheckoutSession
+
+    owned = db.execute(select(CheckoutSession.id).where(CheckoutSession.provider_ref == data.checkout_ref, CheckoutSession.member_id == principal.id)).first()
+    if owned is None:
+        raise ApiError("NOT_FOUND", "We could not find that checkout.")
     event_type = "checkout.session.completed" if data.outcome == "paid" else "invoice.payment_failed"
     body = json.dumps({"id": f"evt_{data.checkout_ref}_{data.outcome}", "type": event_type, "data": {"checkout_ref": data.checkout_ref, "subscription_ref": f"sub_{data.checkout_ref}"}}).encode()
     ts = str(int(utcnow().timestamp()))
