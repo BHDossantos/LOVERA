@@ -24,7 +24,7 @@ export default function FeedbackPage({ params }: { params: Promise<{ dateId: str
   const router = useRouter();
   const qc = useQueryClient();
   const plan = useDatePlan(dateId);
-  const [attendance, setAttendance] = useState("attended");
+  const [attendance, setAttendance] = useState<string | null>(null);
   const [feltSafe, setFeltSafe] = useState<boolean | null>(null);
   const [enjoyed, setEnjoyed] = useState<"yes" | "somewhat" | "no" | null>(null);
   const [second, setSecond] = useState<"yes" | "no" | "unsure" | null>(null);
@@ -35,11 +35,13 @@ export default function FeedbackPage({ params }: { params: Promise<{ dateId: str
   const [error, setError] = useState<ApiError | null>(null);
 
   const met = attendance === "attended";
+  const canSubmit = attendance !== null && attendance !== "not_yet" && (!met || second !== null);
   const submit = async () => {
+    if (!canSubmit || busy) return;
     setBusy(true);
     setError(null);
     try {
-      await post<{ saved: boolean; outcome: Outcome }>(`/date-plans/${dateId}/feedback`, { attendance, felt_safe: met ? feltSafe : null, enjoyed: met ? enjoyed : null, second_date_answer: met ? second : null, fit_reasons: learning ? reasons : [], safety_flag: safetyFlag, learning_consent: learning });
+      await post<{ saved: boolean; outcome: Outcome }>(`/date-plans/${dateId}/feedback`, { attendance, felt_safe: met ? feltSafe : null, enjoyed: met ? enjoyed : null, second_date_answer: met ? second : null, fit_reasons: met && learning ? reasons : [], safety_flag: safetyFlag, learning_consent: met && learning });
       await qc.invalidateQueries({ queryKey: ["date-plan", dateId] });
       await qc.invalidateQueries({ queryKey: ["date-plans"] });
       router.push(`/dates/${dateId}/mutual-second-date`);
@@ -51,7 +53,6 @@ export default function FeedbackPage({ params }: { params: Promise<{ dateId: str
   };
 
   const p = plan.data;
-  const canSubmit = attendance !== "not_yet" && (!met || second !== null);
   return (
     <AppShell>
       <PageTitle eyebrow="Private feedback" title={p ? `How was meeting ${p.other_display_name}?` : "How did it go?"} lede="Private. No star ratings, no rejection reasons shown to anyone. A second-date yes is revealed only if you both say yes." />
@@ -66,7 +67,7 @@ export default function FeedbackPage({ params }: { params: Promise<{ dateId: str
             <h2 className="mb-2 font-bold">Did the date happen?</h2>
             <div role="radiogroup" aria-label="Attendance" className="space-y-2">
               {ATTENDANCE.map((a) => (
-                <ChoiceCard key={a.value} title={a.title} body={a.body} selected={attendance === a.value} onSelect={() => setAttendance(a.value)} />
+                <ChoiceCard key={a.value} title={a.title} body={a.body} selected={attendance === a.value} onSelect={() => { setAttendance(a.value); if (a.value !== "attended") { setLearning(false); setReasons([]); } }} />
               ))}
             </div>
           </Card>
@@ -133,7 +134,7 @@ export default function FeedbackPage({ params }: { params: Promise<{ dateId: str
             </LinkButton>
           </Card>
           <Button fullWidth loading={busy} disabled={!canSubmit} onClick={submit}>
-            {attendance === "not_yet" ? "Come back after the date" : met && second === null ? "Answer the second-date question first" : "Save my private answers"}
+            {attendance === null ? "Choose whether the date happened" : attendance === "not_yet" ? "Come back after the date" : met && second === null ? "Answer the second-date question first" : "Save my private answers"}
           </Button>
           <LinkButton href={`/dates/${p.id}`} variant="ghost" fullWidth className="mt-2">
             Not now
