@@ -87,6 +87,8 @@ function baseUrl(): string {
 
 let accessToken: string | null = null;
 let refreshing: Promise<boolean> | null = null;
+let sessionEpoch = 0;
+let storageWrite: Promise<void> = Promise.resolve();
 const listeners = new Set<() => void>();
 
 export function onAuthChange(fn: () => void) {
@@ -105,14 +107,19 @@ export function getAccessToken() {
 }
 
 export async function setTokens(access: string | null, refresh: string | null) {
+  const epoch = ++sessionEpoch;
   accessToken = access;
-  try {
-    if (refresh) await SecureStore.setItemAsync(REFRESH_KEY, refresh);
-    else await SecureStore.deleteItemAsync(REFRESH_KEY);
-  } catch {
-    // A keychain that refuses to store is a signed-out session, not a crash.
-  }
-  emit();
+  // Preserve invocation order even if a refresh write and explicit sign-out overlap.
+  storageWrite = storageWrite.then(async () => {
+    try {
+      if (refresh) await SecureStore.setItemAsync(REFRESH_KEY, refresh);
+      else await SecureStore.deleteItemAsync(REFRESH_KEY);
+    } catch {
+      // A keychain that refuses to store is not a crash.
+    }
+  });
+  await storageWrite;
+  if (epoch === sessionEpoch) emit();
 }
 
 export async function hasStoredSession() {
@@ -129,14 +136,17 @@ export async function clearSession() {
 
 export async function refreshSession(): Promise<boolean> {
   if (refreshing) return refreshing;
-  refreshing = (async () => {
+  const epoch = sessionEpoch;
+  const attempt = (async () => {
+    await storageWrite;
+    if (epoch !== sessionEpoch) return false;
     let refresh: string | null = null;
     try {
       refresh = await SecureStore.getItemAsync(REFRESH_KEY);
     } catch {
       return false;
     }
-    if (!refresh) return false;
+    if (!refresh || epoch !== sessionEpoch) return false;
     try {
       const res = await fetch(`${baseUrl()}/auth/refresh`, {
         method: "POST",
@@ -146,20 +156,24 @@ export async function refreshSession(): Promise<boolean> {
         // seen, and without something tying the request to this handset the two look identical.
         body: JSON.stringify({ refresh_token: refresh, device_id: await deviceId() }),
       });
+      // A late response cannot replace or resurrect an explicitly changed session.
+      if (epoch !== sessionEpoch) return false;
       if (!res.ok) {
-        await clearSession();
+        if ([400, 401, 403, 422].includes(res.status)) await clearSession();
         return false;
       }
       const data = await res.json();
+      if (epoch !== sessionEpoch) return false;
+      if (typeof data?.access_token !== "string" || !data.access_token.trim()
+          || typeof data?.refresh_token !== "string" || !data.refresh_token.trim()) return false;
       await setTokens(data.access_token, data.refresh_token);
-      return true;
+      return sessionEpoch === epoch + 1;
     } catch {
       // Offline: keep the stored token so the session survives a tunnel or a flight.
       return false;
-    } finally {
-      refreshing = null;
     }
   })();
+  refreshing = attempt.finally(() => { refreshing = null; });
   return refreshing;
 }
 
